@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Community Game - Technological Landscapes Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #030408;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            position: relative;
+            width: 850px;
+            height: 480px;
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.45);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #00f0ff;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* Overlay Screens */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 9, 18, 0.94);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: #00f0ff;
+            text-shadow: 0 0 15px #00f0ff, 0 0 30px #ff007f;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: #ff007f;
+            margin-bottom: 15px;
+        }
+
+        /* Character Select */
+        .char-select-container {
+            display: flex;
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        .char-btn {
+            background: #101224;
+            border: 2px solid #444;
+            border-radius: 12px;
+            padding: 15px 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .char-btn:hover {
+            border-color: #00f0ff;
+            transform: translateY(-4px);
+        }
+
+        .char-btn.selected {
+            border-color: #00f0ff;
+            background: #1b2042;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, #ff007f, #00f0ff);
+            border: none;
+            color: white;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 8px;
+        }
+
+        .btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.9);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        /* Quiz Styling */
+        #quiz-screen {
+            display: none;
+            background: rgba(6, 6, 18, 0.97);
+        }
+
+        .quiz-card {
+            background: #101228;
+            border: 2px solid #00f0ff;
+            border-radius: 14px;
+            padding: 25px;
+            max-width: 650px;
+            width: 95%;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
+        }
+
+        .quiz-question {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #e0e0e0;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #181c38;
+            border: 1px solid #ff007f;
+            color: #fff;
+            padding: 13px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+
+        .option-btn:hover {
+            background: #ff007f;
+            color: #fff;
+            font-weight: bold;
+            transform: translateX(5px);
+        }
+
+        /* HUD Overlay */
+        #hud {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 5;
+            font-weight: bold;
+            font-size: 0.88rem;
+            pointer-events: none;
+        }
+
+        .hud-box {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 240, 255, 0.7);
+            color: #00f0ff;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+
+        .boss-warning {
+            color: #ff0055 !important;
+            border-color: #ff0055 !important;
+            animation: pulse 0.8s infinite;
+        }
+
+        /* Toast notification */
+        #toast {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00f0ff;
+            color: #000;
+            font-weight: bold;
+            padding: 10px 25px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px #00f0ff;
+            display: none;
+            z-index: 8;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        #controls-hint {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.8);
+            z-index: 5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="hud">
+        <div class="hud-box" id="level-tracker">Level: 1 / 3</div>
+        <div class="hud-box" id="obstacle-tracker">Obstacles: 0 / 21</div>
+        <div class="hud-box" id="checkpoint-tracker">Checkpoint: Start</div>
+        <div class="hud-box" id="boss-status">Boss Status: Inactive</div>
+    </div>
+
+    <div id="toast">🚩 CHECKPOINT ACTIVATED!</div>
+    <div id="controls-hint">Controls: A / D or Arrows to Move | W / Space / Up Arrow to Jump</div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="overlay">
+        <h1>CYBER COMMUNITY</h1>
+        <h2>Select Your Hero</h2>
+        
+        <div class="char-select-container">
+            <div class="char-btn selected" id="btn-boy" onclick="selectGender('boy')">
+                <canvas id="preview-boy" width="36" height="50"></canvas>
+                <span>Cyber Boy</span>
+            </div>
+            <div class="char-btn" id="btn-girl" onclick="selectGender('girl')">
+                <canvas id="preview-girl" width="36" height="50"></canvas>
+                <span>Cyber Girl</span>
+            </div>
+        </div>
+
+        <button class="btn" onclick="startGame()">START GAME</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="overlay">
+        <div class="quiz-card">
+            <h2 style="color: #00f0ff;" id="quiz-header-title">CYBER SAFETY CHECKPOINT</h2>
+            <div class="quiz-question" id="quiz-question-text">Question loading...</div>
+            <div class="options-grid" id="quiz-options"></div>
+        </div>
+    </div>
+
+    <!-- Checkpoint Respawn Screen -->
+    <div id="game-over-screen" class="overlay" style="display: none;">
+        <h1 style="color: #ff0055;">SYSTEM OVERRIDE</h1>
+        <p style="margin-bottom: 20px; font-size: 1.2rem;" id="game-over-reason">You hit an obstacle!</p>
+        <button class="btn" onclick="respawnAtCheckpoint()">RESPAWN AT CHECKPOINT 🚩</button>
+    </div>
+
+    <!-- Level Win Screen -->
+    <div id="win-screen" class="overlay" style="display: none;">
+        <h1 style="color: #00ff88; font-size: 2.5rem;">YOU GET SAVE WITH CYBIX</h1>
+        <p style="margin-bottom: 15px; font-size: 1.25rem;" id="win-level-text">Level 1 Complete!</p>
+        <p style="color: #00f0ff; margin-bottom: 20px;" id="win-subtext">Get ready for the next challenge.</p>
+        
+        <div class="button-group">
+            <button class="btn" id="next-level-btn" onclick="nextLevel()">NEXT LEVEL ➔</button>
+            <button class="btn" onclick="resetToStart()">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas" width="850" height="480"></canvas>
+</div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const gameOverScreen = document.getElementById('game-over-screen');
+    const winScreen = document.getElementById('win-screen');
+    const levelTracker = document.getElementById('level-tracker');
+    const obstacleTracker = document.getElementById('obstacle-tracker');
+    const checkpointTracker = document.getElementById('checkpoint-tracker');
+    const bossStatus = document.getElementById('boss-status');
+    const questionText = document.getElementById('quiz-question-text');
+    const optionsContainer = document.getElementById('quiz-options');
+    const toast = document.getElementById('toast');
+
+    let selectedGender = 'boy';
+    let gameState = 'START';
+    let currentLevel = 1;
+    let cameraX = 0;
+    let bossTimer = null;
+    let bossActive = false;
+    let currentTriggeredCheckpoint = -1;
+    let lastCheckpointX = 100;
+    let animFrame = 0;
+
+    const keys = { left: false, right: false, jump: false };
+
+    // Boss speed increases with level
+    const levelBossSpeeds = [2.6, 3.3, 4.0];
+
+    // Multi-color Matrix particles for Level 2 background
+    const matrixDrops = Array.from({ length: 45 }, () => ({
+        x: Math.random() * 850,
+        y: Math.random() * 380,
+        speed: 1.8 + Math.random() * 3.5,
+        char: String.fromCharCode(0x30A0 + Math.floor(Math.random() * 96))
+    }));
+
+    // Quantum Space Stars for Level 3 background
+    const spaceStars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * 850,
+        y: Math.random() * 380,
+        size: Math.random() * 3 + 1
+    }));
+
+    // Quiz Questions for 3 Levels
+    const quizLevelsBank = {
+        1: [
+            {
+                q: "Someone publishes your private photos and address online without consent ('Doxxing'). What is the best immediate response?",
+                options: [
+                    "Document evidence (screenshots/URLs), report to platform support, and inform parents/authorities.",
+                    "Post their personal info back online as revenge.",
+                    "Delete your account instantly without documenting proof."
+                ],
+                correct: 0
+            },
+            {
+                q: "You notice a group chat dedicated to spreading fake rumors about a classmate. What is the most ethical action?",
+                options: [
+                    "Stay in the chat silently so you don't become a target.",
+                    "Report the chat group, support the classmate privately, and refuse to participate.",
+                    "Forward the rumors to other friends."
+                ],
+                correct: 1
+            },
+            {
+                q: "An online account threatens to leak private chats unless you send them money or gift cards. What should you do?",
+                options: [
+                    "Cyber-extortion: Do NOT pay, save all messages, block, and report to parents/law enforcement.",
+                    "Pay a small amount so they stop.",
+                    "Ignore it and hope they go away."
+                ],
+                correct: 0
+            }
+        ],
+        2: [
+            {
+                q: "A player in an online game offers free rare items if you download a file or share your password. What is this?",
+                options: [
+                    "A Phishing / Malware scam! Never download unknown files or share credentials.",
+                    "A friendly gesture from a generous player.",
+                    "A safe game update."
+                ],
+                correct: 0
+            },
+            {
+                q: "You see an AI-generated video ('Deepfake') designed to humiliate a classmate. What should you do before reacting?",
+                options: [
+                    "Share it immediately to ask if it's real.",
+                    "Recognize it as malicious fake media, report it, and do not share or spread it.",
+                    "Post mean comments on the video."
+                ],
+                correct: 1
+            },
+            {
+                q: "Someone creates an impersonation account using your name and picture to post offensive comments. How do you respond?",
+                options: [
+                    "Report the account for impersonation to the platform and alert your friends.",
+                    "Create another fake account to insult them.",
+                    "Ignore it completely."
+                ],
+                correct: 0
+            }
+        ],
+        3: [
+            {
+                q: "You receive an urgent email saying your account will be deleted in 1 hour unless you click a link and login. What should you do?",
+                options: [
+                    "Click the link immediately to save your account.",
+                    "Check the email header for spoofing, avoid clicking the link, and visit the official website directly.",
+                    "Reply to the email with your password."
+                ],
+                correct: 1
+            },
+            {
+                q: "A cyberbully uses automated bots and burner accounts to continuously harass you across platforms. What is the best strategy?",
+                options: [
+                    "Keep making new accounts and arguing back.",
+                    "Enable strict privacy settings, use anti-harassment filter tools, document evidence, and report to authorities.",
+                    "Turn off your router forever."
+                ],
+                correct: 1
+            },
+            {
+                q: "Your friend is experiencing severe online harassment and is feeling isolated and depressed. How can you best defend them?",
+                options: [
+                    "Listen empathetically, help them document the harassment, report the bullies, and connect them with a trusted adult.",
+                    "Tell them to just 'get over it' because it's only online.",
+                    "Publicly attack the bullies in a flame war."
+                ],
+                correct: 0
+            }
+        ]
+    };
+
+    // Player Entity
+    const player = {
+        x: 100,
+        y: 300,
+        width: 32,
+        height: 48,
+        vx: 0,
+        vy: 0,
+        speed: 5.2,
+        jumpPower: -12.5,
+        grounded: false
+    };
+
+    // Boss Entity
+    const boss = {
+        x: -180,
+        y: 270,
+        width: 70,
+        height: 90,
+        speed: levelBossSpeeds[0]
+    };
+
+    // CYBIX End Goal
+    const cybix = {
+        x: 8200,
+        y: 290,
+        width: 70,
+        height: 70
+    };
+
+    let obstacles = [];
+
+    // Generator for 100% Unique Obstacles per Level
+    function generateLevel() {
+        obstacles = [];
+
+        const levelObstaclesMap = {
+            1: [ // LEVEL 1: Cyber City Synthwave Theme
+                { type: 'neonBar', width: 25, height: 45 },
+                { type: 'hoverDroneBlue', width: 35, height: 35, minY: 280, maxY: 340, speed: 2.2, currentY: 300, dir: 1 },
+                { type: 'blueTripwire', width: 18, height: 85 },
+                { type: 'cyanDualSpike', width: 50, height: 40 },
+                { type: 'electricGateBlue', width: 30, height: 75 },
+                { type: 'neonBrickWall', width: 45, height: 60 },
+                { type: 'checkpointOrb1', width: 35, height: 35 }, // Checkpoint 1
+                { type: 'plasmaDiscCyan', width: 40, height: 40 },
+                { type: 'glitchOrbCyan', width: 40, height: 40, minY: 250, maxY: 340, speed: 2.8, currentY: 280, dir: 1 },
+                { type: 'tripleWedgePurple', width: 75, height: 38 },
+                { type: 'corruptedBlockNeon', width: 40, height: 70 },
+                { type: 'overheadBeamCyan', width: 22, height: 90 },
+                { type: 'acidPoolGreen', width: 85, height: 15 },
+                { type: 'checkpointOrb1', width: 35, height: 35 }, // Checkpoint 2
+                { type: 'patrolMineBlue', width: 35, height: 35, speed: 1.8, range: 60, dir: 1 },
+                { type: 'cyanBarrierGate', width: 50, height: 80 },
+                { type: 'quadSpikeBlue', width: 95, height: 42 },
+                { type: 'empPylon', width: 35, height: 85 },
+                { type: 'fastJetBlue', width: 35, height: 35, minY: 230, maxY: 340, speed: 4.2, currentY: 250, dir: 1 },
+                { type: 'megaShieldPurple', width: 55, height: 85 },
+                { type: 'checkpointOrb1', width: 45, height: 45 }  // Checkpoint 3
+            ],
+            2: [ // LEVEL 2: Data Core Holographic Matrix Theme
+                { type: 'matrixSpikeGreen', width: 25, height: 50 },
+                { type: 'glitchBugGreen', width: 36, height: 36, minY: 270, maxY: 340, speed: 2.6, currentY: 290, dir: 1 },
+                { type: 'matrixDataBeam', width: 20, height: 85 },
+                { type: 'binarySplitSpike', width: 55, height: 40 },
+                { type: 'circuitStreamGate', width: 32, height: 75 },
+                { type: 'encryptedBlockStack', width: 45, height: 65 },
+                { type: 'checkpointOrb2', width: 35, height: 35 }, // Checkpoint 1
+                { type: 'matrixSerratedGear', width: 42, height: 42 },
+                { type: 'bouncingWormSegment', width: 42, height: 42, minY: 240, maxY: 340, speed: 3.2, currentY: 270, dir: 1 },
+                { type: 'trojanConesArray', width: 80, height: 38 },
+                { type: 'glitchSectorPillar', width: 40, height: 72 },
+                { type: 'matrixCodeDropper', width: 24, height: 90 },
+                { type: 'dataLeakPool', width: 90, height: 16 },
+                { type: 'checkpointOrb2', width: 35, height: 35 }, // Checkpoint 2
+                { type: 'ransomwareCube', width: 36, height: 36, speed: 2.2, range: 65, dir: 1 },
+                { type: 'greenLaserFence', width: 52, height: 80 },
+                { type: 'multithreadNeedles', width: 100, height: 42 },
+                { type: 'logicDisrupterDiamond', width: 36, height: 85 },
+                { type: 'quantumPacketCluster', width: 36, height: 36, minY: 220, maxY: 340, speed: 4.8, currentY: 240, dir: 1 },
+                { type: 'rootkitMonolith', width: 58, height: 88 },
+                { type: 'checkpointOrb2', width: 45, height: 45 }  // Checkpoint 3
+            ],
+            3: [ // LEVEL 3: Hyper-Tech Quantum Space Void Theme
+                { type: 'quantumCrystalSpike', width: 26, height: 52 },
+                { type: 'solarProbeGold', width: 38, height: 38, minY: 260, maxY: 340, speed: 3.2, currentY: 280, dir: 1 },
+                { type: 'tachyonLaserPillar', width: 22, height: 90 },
+                { type: 'novaDualCrystals', width: 58, height: 42 },
+                { type: 'plasmaConduitStream', width: 34, height: 80 },
+                { type: 'voidRiftWall', width: 48, height: 68 },
+                { type: 'checkpointOrb3', width: 35, height: 35 }, // Checkpoint 1
+                { type: 'supernovaSaw', width: 46, height: 46 },
+                { type: 'antimatterShard', width: 44, height: 44, minY: 230, maxY: 340, speed: 3.8, currentY: 260, dir: 1 },
+                { type: 'crimsonMagmaSpikes', width: 85, height: 40 },
+                { type: 'obsidianPulsingPillar', width: 42, height: 75 },
+                { type: 'orbitalRayCrimson', width: 26, height: 95 },
+                { type: 'lavaChannelBoiling', width: 95, height: 18 },
+                { type: 'checkpointOrb3', width: 35, height: 35 }, // Checkpoint 2
+                { type: 'magneticVoidMine', width: 38, height: 38, speed: 2.8, range: 70, dir: 1 },
+                { type: 'warpFieldBarrier', width: 55, height: 85 },
+                { type: 'clusterBombFiery', width: 105, height: 44 },
+                { type: 'cosmicGoldPylon', width: 38, height: 88 },
+                { type: 'hyperspaceSkimmer', width: 38, height: 38, minY: 210, maxY: 340, speed: 5.5, currentY: 230, dir: 1 },
+                { type: 'hyperDimensionWall', width: 62, height: 90 },
+                { type: 'checkpointOrb3', width: 45, height: 45 }  // Checkpoint 3
+            ]
+        };
+
+        const currentDefs = levelObstaclesMap[currentLevel];
+        let startPos = 450;
+        const spacing = 350;
+
+        currentDefs.forEach((def, index) => {
+            let obsX = startPos + (index * spacing);
+            let obsY = 380 - def.height;
+            if (def.type.includes('Pool') || def.type.includes('Leak') || def.type.includes('Channel')) obsY = 375;
+
+            obstacles.push({
+                index: index + 1,
+                type: def.type,
+                x: obsX,
+                y: obsY,
+                width: def.width,
+                height: def.height,
+                passed: false,
+                defData: def
+            });
+        });
+
+        cybix.x = startPos + (21 * spacing) + 200;
+        cybix.y = 380 - cybix.height;
+    }
+
+    // Input Handlers
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+            if (!keys.jump && player.grounded && gameState === 'PLAYING') {
+                player.vy = player.jumpPower;
+                player.grounded = false;
+            }
+            keys.jump = true;
+        }
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') keys.jump = false;
+    });
+
+    function selectGender(gender) {
+        selectedGender = gender;
+        document.getElementById('btn-boy').classList.toggle('selected', gender === 'boy');
+        document.getElementById('btn-girl').classList.toggle('selected', gender === 'girl');
+    }
+
+    function startGame() {
+        startScreen.style.display = 'none';
+        gameOverScreen.style.display = 'none';
+        winScreen.style.display = 'none';
+        quizScreen.style.display = 'none';
+
+        currentLevel = 1;
+        initLevelState();
+
+        gameState = 'PLAYING';
+        requestAnimationFrame(gameLoop);
+    }
+
+    function initLevelState() {
+        player.x = 100;
+        player.y = 300;
+        player.vx = 0;
+        player.vy = 0;
+        boss.x = -180;
+        boss.speed = levelBossSpeeds[currentLevel - 1];
+        bossActive = false;
+        currentTriggeredCheckpoint = -1;
+        lastCheckpointX = 100;
+        
+        levelTracker.innerText = `Level: ${currentLevel} / 3`;
+        checkpointTracker.innerText = "Checkpoint: Start";
+
+        generateLevel();
+        startBossTimer();
+    }
+
+    function nextLevel() {
+        if (currentLevel < 3) {
+            currentLevel++;
+            winScreen.style.display = 'none';
+            initLevelState();
+            gameState = 'PLAYING';
+            requestAnimationFrame(gameLoop);
+        }
+    }
+
+    function startBossTimer() {
+        bossActive = false;
+        bossStatus.innerText = "Boss Status: Spawning in 5s...";
+        bossStatus.classList.remove('boss-warning');
+
+        clearTimeout(bossTimer);
+        bossTimer = setTimeout(() => {
+            if (gameState === 'PLAYING' || gameState === 'QUIZ') {
+                bossActive = true;
+                bossStatus.innerText = `Boss Status: PURSUING YOU! (Speed ${boss.speed.toFixed(1)})`;
+                bossStatus.classList.add('boss-warning');
+            }
+        }, 5000);
+    }
+
+    function respawnAtCheckpoint() {
+        gameOverScreen.style.display = 'none';
+
+        player.x = lastCheckpointX;
+        player.y = 300;
+        player.vx = 0;
+        player.vy = 0;
+
+        boss.x = lastCheckpointX - 350;
+        startBossTimer();
+
+        gameState = 'PLAYING';
+        requestAnimationFrame(gameLoop);
+    }
+
+    function resetToStart() {
+        gameOverScreen.style.display = 'none';
+        winScreen.style.display = 'none';
+        startScreen.style.display = 'flex';
+        gameState = 'START';
+        clearTimeout(bossTimer);
+    }
+
+    function gameLoop() {
+        if (gameState !== 'PLAYING' && gameState !== 'QUIZ') return;
+
+        animFrame++;
+
+        if (gameState === 'PLAYING') {
+            updatePlayer();
+            updateObstaclesDynamic();
+            updateBoss();
+            checkCollisionsAndProgress();
+            checkWinCondition();
+        }
+
+        render();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function updatePlayer() {
+        if (keys.left) player.vx = -player.speed;
+        else if (keys.right) player.vx = player.speed;
+        else player.vx = 0;
+
+        player.x += player.vx;
+        if (player.x < 0) player.x = 0;
+
+        player.vy += 0.65;
+        player.y += player.vy;
+
+        if (player.y + player.height >= 380) {
+            player.y = 380 - player.height;
+            player.vy = 0;
+            player.grounded = true;
+        }
+
+        cameraX = player.x - 220;
+        if (cameraX < 0) cameraX = 0;
+    }
+
+    function updateObstaclesDynamic() {
+        obstacles.forEach(obs => {
+            let data = obs.defData;
+            if (data.speed && data.minY) {
+                data.currentY += data.speed * data.dir;
+                if (data.currentY > data.maxY || data.currentY < data.minY) data.dir *= -1;
+                obs.y = data.currentY;
+            } else if (data.range) {
+                if (!data.startX) data.startX = obs.x;
+                obs.x += data.speed * data.dir;
+                if (Math.abs(obs.x - data.startX) > data.range) data.dir *= -1;
+            }
+        });
+    }
+
+    function updateBoss() {
+        if (!bossActive) return;
+        boss.x += boss.speed;
+
+        if (boss.x + boss.width >= player.x + 8) {
+            triggerGameOver("The Cyber Mech caught up to you!");
+        }
+    }
+
+    function checkCollisionsAndProgress() {
+        let countPassed = 0;
+
+        obstacles.forEach((obs) => {
+            if (player.x + player.width - 6 > obs.x &&
+                player.x + 6 < obs.x + obs.width &&
+                player.y + player.height - 4 > obs.y &&
+                player.y + 4 < obs.y + obs.height) {
+                
+                if (!obs.type.startsWith('checkpointOrb')) {
+                    triggerGameOver(`Hit Obstacle #${obs.index}!`);
+                }
+            }
+
+            if (player.x > obs.x + obs.width) obs.passed = true;
+            if (obs.passed) countPassed++;
+        });
+
+        obstacleTracker.innerText = `Obstacles: ${countPassed} / 21`;
+
+        [7, 14, 21].forEach((checkpointIndex) => {
+            const obs = obstacles[checkpointIndex - 1];
+            if (obs && player.x >= obs.x && currentTriggeredCheckpoint < checkpointIndex) {
+                triggerQuiz(checkpointIndex);
+            }
+        });
+    }
+
+    function triggerQuiz(checkpointIndex) {
+        gameState = 'QUIZ';
+        currentTriggeredCheckpoint = checkpointIndex;
+
+        const levelQuestions = quizLevelsBank[currentLevel];
+        const qData = levelQuestions[(checkpointIndex / 7 - 1) % levelQuestions.length];
+
+        document.getElementById('quiz-header-title').innerText = `LEVEL ${currentLevel} - CYBER SAFETY CHECKPOINT`;
+        questionText.innerText = qData.q;
+        optionsContainer.innerHTML = '';
+
+        qData.options.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = optText;
+            btn.onclick = () => handleAnswer(i === qData.correct);
+            optionsContainer.appendChild(btn);
+        });
+
+        quizScreen.style.display = 'flex';
+    }
+
+    function handleAnswer(isCorrect) {
+        quizScreen.style.display = 'none';
+
+        if (isCorrect) {
+            lastCheckpointX = player.x + 40;
+            checkpointTracker.innerText = `Checkpoint: #${currentTriggeredCheckpoint / 7}`;
+
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+
+            gameState = 'PLAYING';
+        } else {
+            let targetIndex = Math.max(1, currentTriggeredCheckpoint - 2);
+            let targetObs = obstacles[targetIndex - 1];
+
+            player.x = targetObs.x - 100;
+            currentTriggeredCheckpoint = targetIndex - 1;
+            boss.x = Math.max(-160, player.x - 320);
+
+            gameState = 'PLAYING';
+        }
+    }
+
+    function checkWinCondition() {
+        if (player.x + player.width >= cybix.x &&
+            player.y + player.height >= cybix.y) {
+            gameState = 'WIN';
+            
+            const nextBtn = document.getElementById('next-level-btn');
+            const winLevelText = document.getElementById('win-level-text');
+            const winSubtext = document.getElementById('win-subtext');
+
+            winLevelText.innerText = `Level ${currentLevel} Complete!`;
+
+            if (currentLevel < 3) {
+                nextBtn.style.display = 'inline-block';
+                winSubtext.innerText = `Get ready for Level ${currentLevel + 1}! A new landscape, faster Boss, and new obstacles await!`;
+            } else {
+                nextBtn.style.display = 'none';
+                winLevelText.innerText = `ALL 3 LEVELS COMPLETED!`;
+                winSubtext.innerText = `You retrieved the Cybix across all worlds and completely saved the Cyber Community!`;
+            }
+
+            winScreen.style.display = 'flex';
+            clearTimeout(bossTimer);
+        }
+    }
+
+    function triggerGameOver(reason) {
+        gameState = 'GAMEOVER';
+        document.getElementById('game-over-reason').innerText = reason;
+        gameOverScreen.style.display = 'flex';
+        clearTimeout(bossTimer);
+    }
+
+    // High-Tech & Ultra-Colorful Background Renderer per Level
+    function drawLandscape(level) {
+        if (level === 1) {
+            // LEVEL 1: Synthwave Cyberpunk Neon City
+            // Vibrant Magenta-to-Cyan Horizon Sky Gradient
+            let skyGrad = ctx.createLinearGradient(0, 0, 0, 380);
+            skyGrad.addColorStop(0, '#0a001a');
+            skyGrad.addColorStop(0.4, '#2e004f');
+            skyGrad.addColorStop(0.8, '#ff007f');
+            skyGrad.addColorStop(1, '#00f0ff');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(cameraX, 0, canvas.width, 380);
+
+            // Wireframe Synthwave Sun
+            ctx.save();
+            let sunX = cameraX + 425 - (cameraX * 0.05) % 850;
+            let sunGrad = ctx.createLinearGradient(sunX, 90, sunX, 250);
+            sunGrad.addColorStop(0, '#ffe600');
+            sunGrad.addColorStop(0.5, '#ff007f');
+            sunGrad.addColorStop(1, '#7000ff');
+            ctx.fillStyle = sunGrad;
+            ctx.beginPath();
+            ctx.arc(sunX, 170, 65, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sun Horizontal Tech Grid Bars
+            ctx.fillStyle = skyGrad;
+            for (let sy = 150; sy < 245; sy += 9) {
+                ctx.fillRect(sunX - 70, sy, 140, (sy - 140) * 0.35);
+            }
+            ctx.restore();
+
+            // Glowing Neon Skyscrapers
+            const buildingColors = ['#00f0ff', '#ff007f', '#a200ff', '#00ffcc', '#ffcc00'];
+            for (let i = -2; i < 22; i++) {
+                let bx = i * 140 - (cameraX * 0.25) % 140;
+                let bh = 140 + Math.sin(i * 1.5) * 55;
+                let col = buildingColors[Math.abs(i) % buildingColors.length];
+
+                ctx.fillStyle = '#0a0518';
+                ctx.fillRect(bx, 380 - bh, 95, bh);
+
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(bx, 380 - bh, 95, bh);
+
+                // Holographic Window Lights
+                ctx.fillStyle = col;
+                for (let wx = bx + 12; wx < bx + 80; wx += 22) {
+                    for (let wy = 380 - bh + 15; wy < 360; wy += 25) {
+                        if ((wx + wy + i) % 2 === 0) {
+                            ctx.shadowColor = col;
+                            ctx.shadowBlur = 6;
+                            ctx.fillRect(wx, wy, 12, 14);
+                            ctx.shadowBlur = 0;
+                        }
+                    }
+                }
+            }
+
+            // Cyber Floor: Glowing Grid
+            let floorGrad = ctx.createLinearGradient(0, 380, 0, 480);
+            floorGrad.addColorStop(0, '#15002b');
+            floorGrad.addColorStop(1, '#000000');
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(cameraX, 380, canvas.width, 100);
+
+            // Horizon Line
+            ctx.strokeStyle = '#00f0ff';
+            ctx.shadowColor = '#00f0ff';
+            ctx.shadowBlur = 15;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cameraX, 380);
+            ctx.lineTo(cameraX + canvas.width, 380);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Perspective Grid Lines & Glowing Nodes
+            ctx.strokeStyle = 'rgba(255, 0, 127, 0.6)';
+            ctx.lineWidth = 1.5;
+            for (let x = cameraX - (cameraX % 35); x < cameraX + canvas.width; x += 35) {
+                ctx.beginPath();
+                ctx.moveTo(x, 380);
+                ctx.lineTo(x, 480);
+                ctx.stroke();
+
+                ctx.fillStyle = '#00f0ff';
+                ctx.fillRect(x - 2, 378, 4, 4);
+            }
+
+        } else if (level === 2) {
+            // LEVEL 2: Quantum Holographic Data Core Matrix
+            let skyGrad = ctx.createLinearGradient(0, 0, 0, 380);
+            skyGrad.addColorStop(0, '#001a14');
+            skyGrad.addColorStop(0.5, '#003322');
+            skyGrad.addColorStop(1, '#020d04');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(cameraX, 0, canvas.width, 380);
+
+            // Floating Holographic Data Towers
+            for (let i = -2; i < 18; i++) {
+                let tx = i * 180 - (cameraX * 0.15) % 180;
+                let th = 180 + Math.cos(i) * 50;
+
+                ctx.fillStyle = 'rgba(0, 255, 204, 0.08)';
+                ctx.fillRect(tx, 380 - th, 110, th);
+
+                ctx.strokeStyle = 'rgba(0, 255, 102, 0.4)';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(tx, 380 - th, 110, th);
+
+                ctx.strokeStyle = '#00ffff';
+                for (let ry = 380 - th + 20; ry < 380; ry += 35) {
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ry);
+                    ctx.lineTo(tx + 110, ry);
+                    ctx.stroke();
+                }
+            }
+
+            // Multi-Color Digital Rain Particles
+            ctx.font = '13px monospace';
+            const rainCols = ['#00ff66', '#00f0ff', '#ff00aa', '#ffe600'];
+            matrixDrops.forEach((drop, idx) => {
+                drop.y += drop.speed;
+                if (drop.y > 380) drop.y = 0;
+
+                let c = rainCols[idx % rainCols.length];
+                ctx.fillStyle = c;
+                ctx.shadowColor = c;
+                ctx.shadowBlur = 8;
+                ctx.fillText(drop.char, cameraX + drop.x, drop.y);
+                ctx.shadowBlur = 0;
+            });
+
+            // Floor: Glowing Circuit Board
+            let floorGrad = ctx.createLinearGradient(0, 380, 0, 480);
+            floorGrad.addColorStop(0, '#032014');
+            floorGrad.addColorStop(1, '#010a06');
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(cameraX, 380, canvas.width, 100);
+
+            ctx.strokeStyle = '#00ff66';
+            ctx.shadowColor = '#00ff66';
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cameraX, 380);
+            ctx.lineTo(cameraX + canvas.width, 380);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Circuit Pattern with Animated Pulse Dots
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+            ctx.lineWidth = 2;
+            let pulseOffset = (animFrame * 2) % 60;
+            for (let x = cameraX - (cameraX % 60) - 60; x < cameraX + canvas.width + 60; x += 60) {
+                let cx = x + pulseOffset;
+                ctx.beginPath();
+                ctx.moveTo(cx, 380);
+                ctx.lineTo(cx + 25, 415);
+                ctx.lineTo(cx + 60, 415);
+                ctx.stroke();
+
+                ctx.fillStyle = '#00ff66';
+                ctx.beginPath();
+                ctx.arc(cx + 60, 415, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+        } else if (level === 3) {
+            // LEVEL 3: Hyper-Tech Quantum Space Void
+            let skyGrad = ctx.createLinearGradient(0, 0, 0, 380);
+            skyGrad.addColorStop(0, '#120024');
+            skyGrad.addColorStop(0.4, '#380036');
+            skyGrad.addColorStop(0.8, '#800030');
+            skyGrad.addColorStop(1, '#ff3300');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(cameraX, 0, canvas.width, 380);
+
+            // Floating Spinning Geometric Quantum Rings
+            for (let i = 0; i < 3; i++) {
+                let qx = cameraX + 200 + i * 300 - (cameraX * 0.1) % 900;
+                let qy = 120 + Math.sin(animFrame * 0.03 + i) * 20;
+
+                ctx.save();
+                ctx.translate(qx, qy);
+                ctx.rotate(animFrame * (0.01 + i * 0.005));
+
+                ctx.strokeStyle = i % 2 === 0 ? '#ff00ff' : '#00ffff';
+                ctx.shadowColor = ctx.strokeStyle;
+                ctx.shadowBlur = 12;
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.arc(0, 0, 45 + i * 15, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeRect(-25, -25, 50, 50);
+                ctx.shadowBlur = 0;
+                ctx.restore();
+            }
+
+            // Multi-Color Space Stars
+            const starCols = ['#ff00ff', '#00ffff', '#ffcc00', '#ffffff'];
+            spaceStars.forEach((star, sIdx) => {
+                ctx.fillStyle = starCols[sIdx % starCols.length];
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.shadowBlur = 6;
+                ctx.fillRect(cameraX + star.x, star.y, star.size, star.size);
+                ctx.shadowBlur = 0;
+            });
+
+            // Power Pylons with Plasma Core Beams
+            for (let i = -2; i < 15; i++) {
+                let px = i * 220 - (cameraX * 0.2) % 220;
+                ctx.fillStyle = '#240012';
+                ctx.fillRect(px, 180, 40, 200);
+
+                let beamGrad = ctx.createLinearGradient(px, 180, px + 40, 380);
+                beamGrad.addColorStop(0, '#ff0055');
+                beamGrad.addColorStop(0.5, '#ffcc00');
+                beamGrad.addColorStop(1, '#ff0000');
+                ctx.fillStyle = beamGrad;
+                ctx.shadowColor = '#ff0055';
+                ctx.shadowBlur = 10;
+                ctx.fillRect(px + 14, 180, 12, 200);
+                ctx.shadowBlur = 0;
+            }
+
+            // Floor: Fiery Magma Plasma Lattice
+            let floorGrad = ctx.createLinearGradient(0, 380, 0, 480);
+            floorGrad.addColorStop(0, '#330000');
+            floorGrad.addColorStop(0.5, '#660011');
+            floorGrad.addColorStop(1, '#0f0003');
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(cameraX, 380, canvas.width, 100);
+
+            ctx.strokeStyle = '#ffcc00';
+            ctx.shadowColor = '#ffcc00';
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cameraX, 380);
+            ctx.lineTo(cameraX + canvas.width, 380);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Plasma Laser Lines & Energy Particles
+            ctx.strokeStyle = 'rgba(255, 51, 0, 0.7)';
+            ctx.lineWidth = 2;
+            for (let x = cameraX - (cameraX % 45); x < cameraX + canvas.width; x += 45) {
+                ctx.beginPath();
+                ctx.moveTo(x, 380);
+                ctx.lineTo(x + 20, 480);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffcc00';
+                ctx.fillRect(x + 5, 380 + (animFrame * 3 + x) % 90, 4, 4);
+            }
+        }
+    }
+
+    // Specific Unique Renderer per Obstacle Type
+    function drawObstacle(obs) {
+        ctx.save();
+        
+        switch (obs.type) {
+            // LEVEL 1 OBSTACLES
+            case 'neonBar':
+                ctx.fillStyle = '#00f0ff';
+                ctx.shadowColor = '#00f0ff';
+                ctx.shadowBlur = 10;
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'hoverDroneBlue':
+                ctx.fillStyle = '#00aeff';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.fillStyle = '#ffff00';
+                ctx.fillRect(obs.x + 8, obs.y + 10, 18, 6);
+                break;
+            case 'blueTripwire':
+                ctx.fillStyle = '#00f0ff';
+                ctx.shadowColor = '#00f0ff';
+                ctx.shadowBlur = 15;
+                ctx.fillRect(obs.x + 6, obs.y, 6, obs.height);
+                break;
+            case 'cyanDualSpike':
+                ctx.fillStyle = '#00f0ff';
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y + obs.height);
+                ctx.lineTo(obs.x + obs.width / 4, obs.y);
+                ctx.lineTo(obs.x + obs.width / 2, obs.y + obs.height);
+                ctx.lineTo(obs.x + (obs.width * 3) / 4, obs.y);
+                ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                ctx.fill();
+                break;
+            case 'electricGateBlue':
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                if (animFrame % 8 < 4) {
+                    ctx.fillStyle = 'rgba(0, 240, 255, 0.6)';
+                    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                }
+                break;
+            case 'neonBrickWall':
+                ctx.fillStyle = '#7000ff';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#00f0ff';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'plasmaDiscCyan':
+                ctx.fillStyle = '#00ffff';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'glitchOrbCyan':
+                ctx.fillStyle = '#33ffff';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'tripleWedgePurple':
+                ctx.fillStyle = '#a200ff';
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y + obs.height);
+                ctx.lineTo(obs.x + obs.width / 2, obs.y);
+                ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                ctx.fill();
+                break;
+            case 'corruptedBlockNeon':
+                ctx.fillStyle = '#140036';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#00f0ff';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'overheadBeamCyan':
+                ctx.fillStyle = '#00f0ff';
+                ctx.fillRect(obs.x + 8, obs.y, 6, obs.height);
+                break;
+            case 'acidPoolGreen':
+                ctx.fillStyle = '#00ff66';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'patrolMineBlue':
+                ctx.fillStyle = '#0077ff';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'cyanBarrierGate':
+                ctx.fillStyle = '#00f0ff';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'quadSpikeBlue':
+                ctx.fillStyle = '#00bfff';
+                ctx.fillRect(obs.x, obs.y + 15, obs.width, obs.height - 15);
+                break;
+            case 'empPylon':
+                ctx.fillStyle = '#7700ff';
+                ctx.fillRect(obs.x + 8, obs.y, 18, obs.height);
+                break;
+            case 'fastJetBlue':
+                ctx.fillStyle = '#00f0ff';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'megaShieldPurple':
+                ctx.fillStyle = 'rgba(112, 0, 255, 0.8)';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#00f0ff';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+
+            // LEVEL 2 OBSTACLES
+            case 'matrixSpikeGreen':
+                ctx.fillStyle = '#00ff66';
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y + obs.height);
+                ctx.lineTo(obs.x + obs.width / 2, obs.y);
+                ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                ctx.fill();
+                break;
+            case 'glitchBugGreen':
+                ctx.fillStyle = '#33cc33';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.fillStyle = '#ffff00';
+                ctx.fillRect(obs.x + 6, obs.y + 6, 8, 8);
+                break;
+            case 'matrixDataBeam':
+                ctx.fillStyle = '#00ff66';
+                ctx.shadowColor = '#00ff66';
+                ctx.shadowBlur = 12;
+                ctx.fillRect(obs.x + 6, obs.y, 8, obs.height);
+                break;
+            case 'binarySplitSpike':
+                ctx.fillStyle = '#00cc44';
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y + obs.height);
+                ctx.lineTo(obs.x + obs.width / 2, obs.y);
+                ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                ctx.fill();
+                break;
+            case 'circuitStreamGate':
+                ctx.strokeStyle = '#00ff66';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.fillStyle = 'rgba(0, 255, 102, 0.3)';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'encryptedBlockStack':
+                ctx.fillStyle = '#003311';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#00ff66';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'matrixSerratedGear':
+                ctx.fillStyle = '#02db52';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'bouncingWormSegment':
+                ctx.fillStyle = '#66ff99';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'trojanConesArray':
+                ctx.fillStyle = '#00ff66';
+                ctx.fillRect(obs.x, obs.y + 10, obs.width, obs.height - 10);
+                break;
+            case 'glitchSectorPillar':
+                ctx.fillStyle = '#004d1a';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'matrixCodeDropper':
+                ctx.fillStyle = '#00ff66';
+                ctx.fillRect(obs.x + 8, obs.y, 8, obs.height);
+                break;
+            case 'dataLeakPool':
+                ctx.fillStyle = '#00ffaa';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'ransomwareCube':
+                ctx.fillStyle = '#ff0055';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#00ff66';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'greenLaserFence':
+                ctx.fillStyle = 'rgba(0, 255, 102, 0.7)';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'multithreadNeedles':
+                ctx.fillStyle = '#00ff66';
+                ctx.fillRect(obs.x, obs.y + 15, obs.width, obs.height - 15);
+                break;
+            case 'logicDisrupterDiamond':
+                ctx.fillStyle = '#33ff88';
+                ctx.fillRect(obs.x + 10, obs.y, 16, obs.height);
+                break;
+            case 'quantumPacketCluster':
+                ctx.fillStyle = '#00ffcc';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'rootkitMonolith':
+                ctx.fillStyle = '#00260c';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#00ff66';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+
+            // LEVEL 3 OBSTACLES
+            case 'quantumCrystalSpike':
+                ctx.fillStyle = '#ff3300';
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y + obs.height);
+                ctx.lineTo(obs.x + obs.width / 2, obs.y);
+                ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                ctx.fill();
+                break;
+            case 'solarProbeGold':
+                ctx.fillStyle = '#ffcc00';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'tachyonLaserPillar':
+                ctx.fillStyle = '#ff0033';
+                ctx.shadowColor = '#ff0033';
+                ctx.shadowBlur = 15;
+                ctx.fillRect(obs.x + 6, obs.y, 10, obs.height);
+                break;
+            case 'novaDualCrystals':
+                ctx.fillStyle = '#ff6600';
+                ctx.fillRect(obs.x, obs.y + 10, obs.width, obs.height - 10);
+                break;
+            case 'plasmaConduitStream':
+                ctx.fillStyle = 'rgba(255, 51, 0, 0.7)';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'voidRiftWall':
+                ctx.fillStyle = '#1a0000';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#ff3300';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'supernovaSaw':
+                ctx.fillStyle = '#ff9900';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'antimatterShard':
+                ctx.fillStyle = '#ff0055';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'crimsonMagmaSpikes':
+                ctx.fillStyle = '#cc0000';
+                ctx.fillRect(obs.x, obs.y + 12, obs.width, obs.height - 12);
+                break;
+            case 'obsidianPulsingPillar':
+                ctx.fillStyle = '#330000';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'orbitalRayCrimson':
+                ctx.fillStyle = '#ff0033';
+                ctx.fillRect(obs.x + 8, obs.y, 10, obs.height);
+                break;
+            case 'lavaChannelBoiling':
+                ctx.fillStyle = '#ff3300';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'magneticVoidMine':
+                ctx.fillStyle = '#990000';
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            case 'warpFieldBarrier':
+                ctx.fillStyle = '#ff0055';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'clusterBombFiery':
+                ctx.fillStyle = '#ff6600';
+                ctx.fillRect(obs.x, obs.y + 15, obs.width, obs.height - 15);
+                break;
+            case 'cosmicGoldPylon':
+                ctx.fillStyle = '#ffcc00';
+                ctx.fillRect(obs.x + 10, obs.y, 18, obs.height);
+                break;
+            case 'hyperspaceSkimmer':
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+            case 'hyperDimensionWall':
+                ctx.fillStyle = 'rgba(255, 0, 85, 0.85)';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#ffcc00';
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
+                break;
+
+            // CHECKPOINT ORBS
+            case 'checkpointOrb1':
+            case 'checkpointOrb2':
+            case 'checkpointOrb3':
+                let cColor = obs.type === 'checkpointOrb1' ? '#00f0ff' : (obs.type === 'checkpointOrb2' ? '#00ff66' : '#ffcc00');
+                ctx.fillStyle = cColor;
+                ctx.shadowColor = cColor;
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('QUIZ', obs.x + 3, obs.y + obs.height / 2 + 4);
+                break;
+
+            default:
+                ctx.fillStyle = '#ff0055';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        }
+
+        ctx.restore();
+    }
+
+    // Drawing Character Entities
+    function drawBoyCharacter(pCtx, px, py) {
+        pCtx.fillStyle = '#111328';
+        pCtx.fillRect(px + 6, py + 22, 20, 16);
+
+        pCtx.fillStyle = '#00f0ff';
+        pCtx.fillRect(px + 4, py + 22, 3, 16);
+        pCtx.fillRect(px + 25, py + 22, 3, 16);
+
+        pCtx.fillStyle = '#ffdbac';
+        pCtx.fillRect(px + 6, py + 8, 20, 14);
+
+        pCtx.fillStyle = '#1e223d';
+        pCtx.fillRect(px + 4, py, 24, 8);
+        pCtx.fillStyle = '#00f0ff';
+        pCtx.fillRect(px + 2, py + 6, 28, 3);
+
+        pCtx.fillStyle = '#00f0ff';
+        pCtx.shadowColor = '#00f0ff';
+        pCtx.shadowBlur = 8;
+        pCtx.fillRect(px + 12, py + 12, 13, 5);
+        pCtx.shadowBlur = 0;
+
+        pCtx.fillStyle = '#222';
+        pCtx.fillRect(px + 7, py + 38, 7, 10);
+        pCtx.fillRect(px + 18, py + 38, 7, 10);
+        pCtx.fillStyle = '#00f0ff';
+        pCtx.fillRect(px + 5, py + 45, 9, 3);
+        pCtx.fillRect(px + 18, py + 45, 9, 3);
+    }
+
+    function drawGirlCharacter(pCtx, px, py) {
+        pCtx.fillStyle = '#ff007f';
+        pCtx.fillRect(px + 4, py + 2, 24, 12);
+        pCtx.fillRect(px - 4, py + 8, 8, 22);
+
+        pCtx.fillStyle = '#ffdbac';
+        pCtx.fillRect(px + 6, py + 10, 20, 14);
+
+        pCtx.fillStyle = '#ff007f';
+        pCtx.fillRect(px + 2, py + 10, 5, 10);
+        pCtx.fillStyle = '#00f0ff';
+        pCtx.shadowColor = '#00f0ff';
+        pCtx.shadowBlur = 8;
+        pCtx.fillRect(px + 10, py + 13, 14, 5);
+        pCtx.shadowBlur = 0;
+
+        pCtx.fillStyle = '#241328';
+        pCtx.fillRect(px + 6, py + 24, 20, 15);
+        pCtx.fillStyle = '#ff007f';
+        pCtx.fillRect(px + 4, py + 24, 3, 15);
+        pCtx.fillRect(px + 25, py + 24, 3, 15);
+
+        pCtx.fillStyle = '#222';
+        pCtx.fillRect(px + 7, py + 39, 7, 9);
+        pCtx.fillRect(px + 18, py + 39, 7, 9);
+        pCtx.fillStyle = '#ff007f';
+        pCtx.fillRect(px + 5, py + 45, 9, 3);
+        pCtx.fillRect(px + 18, py + 45, 9, 3);
+    }
+
+    function drawBossMech(bCtx, bx, by, bw, bh) {
+        bCtx.fillStyle = 'rgba(255, 0, 85, 0.15)';
+        bCtx.beginPath();
+        bCtx.arc(bx + bw / 2, by + bh / 2, bw * 0.8, 0, Math.PI * 2);
+        bCtx.fill();
+
+        bCtx.fillStyle = '#12041c';
+        bCtx.fillRect(bx, by + 18, bw, bh - 18);
+        bCtx.strokeStyle = '#ff0055';
+        bCtx.lineWidth = 3;
+        bCtx.strokeRect(bx, by + 18, bw, bh - 18);
+
+        bCtx.fillStyle = '#ff0055';
+        bCtx.beginPath();
+        bCtx.moveTo(bx + 5, by + 18);
+        bCtx.lineTo(bx - 12, by - 8);
+        bCtx.lineTo(bx + 20, by + 18);
+        bCtx.fill();
+
+        bCtx.beginPath();
+        bCtx.moveTo(bx + bw - 5, by + 18);
+        bCtx.lineTo(bx + bw + 12, by - 8);
+        bCtx.lineTo(bx + bw - 20, by + 18);
+        bCtx.fill();
+
+        bCtx.fillStyle = '#ff0000';
+        bCtx.shadowColor = '#ff0055';
+        bCtx.shadowBlur = 15;
+        bCtx.fillRect(bx + 12, by + 30, bw - 24, 12);
+
+        bCtx.fillStyle = '#ffff00';
+        bCtx.fillRect(bx + bw - 26, by + 32, 8, 8);
+        bCtx.shadowBlur = 0;
+
+        bCtx.fillStyle = '#9900ff';
+        bCtx.shadowColor = '#00f0ff';
+        bCtx.shadowBlur = 12;
+        bCtx.beginPath();
+        bCtx.arc(bx + bw / 2, by + bh - 22, 12, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.shadowBlur = 0;
+    }
+
+    function renderPreviews() {
+        const pBoy = document.getElementById('preview-boy').getContext('2d');
+        const pGirl = document.getElementById('preview-girl').getContext('2d');
+
+        pBoy.clearRect(0, 0, 36, 50);
+        drawBoyCharacter(pBoy, 2, 2);
+
+        pGirl.clearRect(0, 0, 36, 50);
+        drawGirlCharacter(pGirl, 2, 2);
+    }
+    renderPreviews();
+
+    function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Render Current High-Tech Landscape
+        drawLandscape(currentLevel);
+
+        ctx.save();
+        ctx.translate(-cameraX, 0);
+
+        // Draw 21 Unique Obstacles
+        obstacles.forEach(obs => drawObstacle(obs));
+
+        // Draw Player
+        if (selectedGender === 'boy') {
+            drawBoyCharacter(ctx, player.x, player.y);
+        } else {
+            drawGirlCharacter(ctx, player.x, player.y);
+        }
+
+        // Draw Boss Mech
+        if (bossActive || boss.x > -120) {
+            drawBossMech(ctx, boss.x, boss.y, boss.width, boss.height);
+        }
+
+        // Draw CYBIX Goal Terminal
+        let cybixGrad = ctx.createLinearGradient(cybix.x, cybix.y, cybix.x + cybix.width, cybix.y + cybix.height);
+        cybixGrad.addColorStop(0, '#ff007f');
+        cybixGrad.addColorStop(0.5, '#9d4edd');
+        cybixGrad.addColorStop(1, '#00f0ff');
+
+        ctx.save();
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 25;
+        
+        ctx.fillStyle = cybixGrad;
+        ctx.fillRect(cybix.x, cybix.y, cybix.width, cybix.height);
+
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(cybix.x, cybix.y, cybix.width, cybix.height);
+
+        let pulseSize = 15 + Math.sin(animFrame * 0.1) * 5;
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillRect(cybix.x + (cybix.width / 2) - pulseSize / 2, cybix.y + (cybix.height / 2) - pulseSize / 2, pulseSize, pulseSize);
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('✨ CYBIX ✨', cybix.x - 5, cybix.y - 15);
+        ctx.restore();
+
+        ctx.restore();
+    }
+</script>
+</body>
+</html>
